@@ -1,0 +1,7 @@
+flask>=3.0.0
+tensorflow>=2.15.0
+opencv-python>=4.8.0
+numpy>=1.23.5
+h5py>=3.8.0
+werkzeug>=3.0.0
+protobuf>=7.0.0

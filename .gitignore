@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Application logs & temporary files
+app.log
+logs/
+*.log
+temp_img_*.jpg
+scratch/
+
+# Large Model Files (>100MB cannot be pushed to GitHub directly)
+# Note: final_skin_disease_model.keras (~39MB) is included in git.
+# final_skin_disease_model (1).h5 (~101MB) is ignored to avoid GitHub file size limits.
+*.h5
+"final_skin_disease_model (1).h5"
+
+# Environment & IDE
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skin Disease Analyzer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2C7A7B;
+            --secondary-color: #38B2AC;
+            --background-color: #EDF2F7;
+            --card-color: #FFFFFF;
+            --text-color: #2D3748;
+            --border-radius: 10px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background-color: var(--card-color);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            margin: 0 5px;
+            position: relative;
+            top: 1px;
+        }
+
+        .tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--secondary-color);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            background-color: rgba(56, 178, 172, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn, .scan-btn, .send-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover, .scan-btn:hover, .send-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .preview-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        #imagePreview, #videoElement {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        #captureBtn {
+            margin-top: 15px;
+        }
+
+        .result-container {
+            background-color: rgba(56, 178, 172, 0.1);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-title {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .confidence {
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+
+        .treatments {
+            margin-top: 15px;
+        }
+
+        .treatment-item {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .treatment-item i {
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        /* ChatBot styles */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+        }
+
+        .message {
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            max-width: 75%;
+            line-height: 1.4;
+        }
+
+        .user-message {
+            background-color: var(--primary-color);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-message {
+            background-color: #e9ecef;
+            color: var(--text-color);
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: var(--border-radius);
+            margin-right: 10px;
+        }
+
+        .send-btn {
+            padding: 0 20px;
+        }
+
+        .loading {
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .loading i {
+            font-size: 24px;
+            color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+
+        .diagnosis-prompt {
+            text-align: center;
+            padding: 15px;
+            background-color: rgba(56, 178, 172, 0.1);
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+        }
+
+        .snapped-img {
+            margin-top: 15px;
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: var(--border-radius);
+            display: none;
+        }
+
+        .webcam-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #welcomeMessage {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .info-text {
+            color: var(--secondary-color);
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Skin Disease Analyzer</h1>
+            <p>Upload an image, use our chatbot, or scan in real-time to analyze skin conditions</p>
+        </header>
+
+        <div id="welcomeMessage">
+            <h2>Welcome to Skin Disease Analyzer</h2>
+            <p>This tool can help identify common skin conditions. Choose an option below to get started.</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="openTab('uploadTab')">Image Upload</button>
+            <button class="tab" onclick="openTab('liveTab')">Live Scanner</button>
+            <button class="tab" onclick="openTab('chatbotTab')">Chatbot Assistant</button>
+        </div>
+
+        <div id="uploadTab" class="tab-content active">
+            <h2>Upload Image for Analysis</h2>
+            <p class="info-text">Upload a clear, well-lit image of the affected skin area for best results.</p>
+            
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-upload upload-icon"></i>
+                <h3>Click or Drag to Upload</h3>
+                <p>Supported formats: JPG, PNG</p>
+            </div>
+            
+            <input type="file" id="fileInput" class="file-input" accept="image/*" onchange="previewImage(this)">
+            
+            <div class="preview-container">
+                <img id="imagePreview" style="display: none;">
+            </div>
+            
+            <div style="text-align: center;">
+                <button id="uploadBtn" class="upload-btn" style="display: none;" onclick="uploadImage()">
+                    <i class="fas fa-diagnoses"></i> Analyze
+                </button>
+            </div>
+            
+            <div id="uploadLoading" class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Analyzing image...</p>
+            </div>
+            
+            <div id="uploadResult" class="result-container">
+                <h3 class="result-title">Analysis Result</h3>
+                <div id="diseaseLabel"></div>
+                <div id="confidenceScore" class="confidence"></div>
+                
+                <h4>Recommended Treatments:</h4>
+                <div id="treatmentsList" class="treatments"></div>
+            </div>
+        </div>
+
+        <div id="liveTab" class="tab-content">
+            <h2>Live Skin Scanner</h2>
+            <p class="info-text">Use your webcam to scan skin conditions in real-time.</p>
+            
+            <div class="webcam-container">
+                <video id="videoElement" autoplay playsinline></video>
+                <div class="diagnosis-prompt">Position the affected area clearly in view</div>
+                <button id="captureBtn" class="scan-btn">
+                    <i class="fas fa-camera"></i> Capture & Analyze
+                </button>
+                <img id="snappedImage" class="snapped-img">
+            </div>
+            
+            <div id="liveLoading" class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Analyzing image...</p>
+            </div>
+            
+            <div id="liveResult" class="result-container">
+                <h3 class="result-title">Analysis Result</h3>
+                <div id="liveDiseaseLabel"></div>
+                <div id="liveConfidenceScore" class="confidence"></div>
+                
+                <h4>Recommended Treatments:</h4>
+                <div id="liveTreatmentsList" class="treatments"></div>
+            </div>
+        </div>
+
+        <div id="chatbotTab" class="tab-content">
+            <h2>Skin Health Assistant</h2>
+            <p class="info-text">Ask questions about skin conditions, treatments, or how you're feeling.</p>
+            
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        Hello! I'm your Skin Health Assistant. How can I help you today?
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="userInput" placeholder="Type your message here..." onkeypress="if(event.key === 'Enter') sendMessage()">
+                    <button class="send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>This tool is for educational purposes only and does not replace professional medical advice.</p>
+            <p>Always consult with a healthcare professional for proper diagnosis and treatment.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab functionality
+        function openTab(tabName) {
+            const tabs = document.getElementsByClassName("tab");
+            const tabContents = document.getElementsByClassName("tab-content");
+            
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+            }
+            
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            event.currentTarget.classList.add("active");
+            
+            // Hide welcome message when a tab is clicked
+            document.getElementById("welcomeMessage").style.display = "none";
+            
+            // Initialize webcam if live tab is selected
+            if (tabName === "liveTab") {
+                initWebcam();
+            }
+        }
+        
+        // Image preview functionality
+        function previewImage(input) {
+            const preview = document.getElementById("imagePreview");
+            const uploadBtn = document.getElementById("uploadBtn");
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = "block";
+                    uploadBtn.style.display = "inline-block";
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        // Image upload and analysis
+        function uploadImage() {
+            const fileInput = document.getElementById("fileInput");
+            const loading = document.getElementById("uploadLoading");
+            const resultContainer = document.getElementById("uploadResult");
+            
+            if (!fileInput.files[0]) {
+                alert("Please select an image first");
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            
+            // Show loading indicator
+            loading.style.display = "block";
+            resultContainer.style.display = "none";
+            
+            fetch("/predict", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading indicator
+                loading.style.display = "none";
+                
+                // Display results
+                document.getElementById("diseaseLabel").innerHTML = `<h3>${formatDiseaseLabel(data.label)}</h3>`;
+                document.getElementById("confidenceScore").textContent = `Confidence: ${(data.confidence * 100).toFixed(2)}%`;
+                
+                // Display treatments
+                const treatmentsList = document.getElementById("treatmentsList");
+                treatmentsList.innerHTML = "";
+                
+                data.treatments.forEach(treatment => {
+                    const treatmentItem = document.createElement("div");
+                    treatmentItem.className = "treatment-item";
+                    treatmentItem.innerHTML = `<i class="fas fa-check-circle"></i> ${treatment}`;
+                    treatmentsList.appendChild(treatmentItem);
+                });
+                
+                resultContainer.style.display = "block";
+            })
+            .catch(error => {
+                loading.style.display = "none";
+                alert("Error analyzing image: " + error);
+                console.error("Error:", error);
+            });
+        }
+        
+        // Format disease label for better display
+        function formatDiseaseLabel(label) {
+            // Replace prefix codes with disease category
+            let formattedLabel = label
+                .replace("BA-", "Bacterial: ")
+                .replace("FU-", "Fungal: ")
+                .replace("PA-", "Parasitic: ")
+                .replace("VI-", "Viral: ");
+            
+            // Replace hyphens with spaces and capitalize words
+            formattedLabel = formattedLabel.replace(/-/g, " ")
+                .split(" ")
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(" ");
+            
+            return formattedLabel;
+        }
+        
+        // Webcam functionality
+        let videoStream;
+        
+        function initWebcam() {
+            const video = document.getElementById("videoElement");
+            
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(function(stream) {
+                        video.srcObject = stream;
+                        videoStream = stream;
+                    })
+                    .catch(function(error) {
+                        console.error("Error accessing webcam:", error);
+                        alert("Unable to access the webcam. Please make sure you have a webcam connected and have granted permission to use it.");
+                    });
+            } else {
+                alert("Sorry, your browser does not support webcam access.");
+            }
+        }
+        
+        // Capture image from webcam
+        document.getElementById("captureBtn").addEventListener("click", function() {
+            const video = document.getElementById("videoElement");
+            const canvas = document.createElement("canvas");
+            const snappedImage = document.getElementById("snappedImage");
+            const loading = document.getElementById("liveLoading");
+            const resultContainer = document.getElementById("liveResult");
+            
+            if (!video.srcObject) {
+                alert("Please allow webcam access first");
+                return;
+            }
+            
+            // Set canvas dimensions to match video
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            // Draw video frame to canvas
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Convert canvas to base64 image
+            const imageDataURL = canvas.toDataURL("image/jpeg");
+            
+            // Display captured image
+            snappedImage.src = imageDataURL;
+            snappedImage.style.display = "block";
+            
+            // Show loading indicator
+            loading.style.display = "block";
+            resultContainer.style.display = "none";
+            
+            // Send image for analysis
+            fetch("/predict_live", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ image: imageDataURL })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading indicator
+                loading.style.display = "none";
+                
+                // Display results
+                document.getElementById("liveDiseaseLabel").innerHTML = `<h3>${formatDiseaseLabel(data.label)}</h3>`;
+                document.getElementById("liveConfidenceScore").textContent = `Confidence: ${(data.confidence * 100).toFixed(2)}%`;
+                
+                // Display treatments
+                const treatmentsList = document.getElementById("liveTreatmentsList");
+                treatmentsList.innerHTML = "";
+                
+                data.treatments.forEach(treatment => {
+                    const treatmentItem = document.createElement("div");
+                    treatmentItem.className = "treatment-item";
+                    treatmentItem.innerHTML = `<i class="fas fa-check-circle"></i> ${treatment}`;
+                    treatmentsList.appendChild(treatmentItem);
+                });
+                
+                resultContainer.style.display = "block";
+            })
+            .catch(error => {
+                loading.style.display = "none";
+                alert("Error analyzing image: " + error);
+                console.error("Error:", error);
+            });
+        });
+        
+        // Chatbot functionality
+        function sendMessage() {
+            const userInput = document.getElementById("userInput");
+            const chatMessages = document.getElementById("chatMessages");
+            
+            if (!userInput.value.trim()) {
+                return;
+            }
+            
+            // Create and display user message
+            const userMessage = document.createElement("div");
+            userMessage.className = "message user-message";
+            userMessage.textContent = userInput.value;
+            chatMessages.appendChild(userMessage);
+            
+            // Scroll to bottom of chat
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Send user input to server
+            fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: `user_input=${encodeURIComponent(userInput.value)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Create and display bot response
+                const botMessage = document.createElement("div");
+                botMessage.className = "message bot-message";
+                botMessage.textContent = data.response;
+                chatMessages.appendChild(botMessage);
+                
+                // Scroll to bottom of chat
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                
+                // Create and display error message
+                const errorMessage = document.createElement("div");
+                errorMessage.className = "message bot-message";
+                errorMessage.textContent = "Sorry, I couldn't process your message at the moment. Please try again later.";
+                chatMessages.appendChild(errorMessage);
+                
+                // Scroll to bottom of chat
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            });
+            
+            // Clear input field
+            userInput.value = "";
+        }
+        
+        // Clean up resources when leaving page
+        window.addEventListener("beforeunload", function() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => {
+                    track.stop();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
